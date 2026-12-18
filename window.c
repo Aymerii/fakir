@@ -3,6 +3,14 @@
 
 static void draw(void){
     gl4dpClearScreenWith(RGB(15,15,25));
+
+    gl4dpSetColor(RGB(50, 28, 12));
+    for(int y =30 ; y < 930;y++){
+        for(int x=110 ; x < 610 ; x++){
+            gl4dpPutPixel(x,y);
+        }
+    }
+
     for(int y=40; y < 920; y++){
         int r = 80 + (y -40) * 50/ 880;
         int g = 45 + (y -40) * 35 /880;
