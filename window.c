@@ -1,6 +1,14 @@
 #include <GL4D/gl4dp.h>
 #include <GL4D/gl4duw_SDL2.h>
 
+static void carre_plein(int cx, int cy, int r){
+    for(int y = cy-r; y <= cy+r; y++){
+        for(int x = cx-r; x <= cx+r; x++){
+            gl4dpPutPixel(x, y);
+        }
+    }
+}
+
 static void draw(void){
     gl4dpClearScreenWith(RGB(15,15,25));
 
@@ -20,6 +28,21 @@ static void draw(void){
             gl4dpPutPixel(x,y);
         }
     }
+
+    gl4dpSetColor(RGB(200, 200, 200));
+    int ligne = 0;
+    for(int y = 200; y < 800; y+= 50){
+        for(int x = 140; x < 580; x+= 50){
+            if(ligne % 2 == 1){
+                carre_plein(x+25,y, 4);
+            }
+            else{
+                carre_plein(x,y, 4);
+            }
+        }
+        ligne++;
+    }
+
     gl4dpUpdateScreen(NULL);
 }
 
