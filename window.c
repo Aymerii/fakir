@@ -2,10 +2,28 @@
 #include <GL4D/gl4duw_SDL2.h>
 
 static int lanceur_x = 360;
+static int bille_lancee = 0;
+static float bille_x, bille_y;
+static float bille_vitesse = 0;
 
+//configuration des touches
 static void touche(int k){
     if(k == GL4DK_LEFT && lanceur_x > 150)lanceur_x -= 10;
     if(k == GL4DK_RIGHT && lanceur_x < 570)lanceur_x += 10;
+    if(k == GL4DK_SPACE && bille_lancee == 0){
+        bille_lancee = 1;
+        bille_x = lanceur_x;
+        bille_y = 840;
+        bille_vitesse = 0;
+    }
+}
+//simultation gravité + raz de la balle
+static void simulation(void){
+    if(bille_lancee == 1){
+        bille_vitesse += 0.1;
+        bille_y -= bille_vitesse;
+    }
+    if(bille_y < 45)bille_lancee = 0;
 }
 
 static void carre_plein(int cx, int cy, int r){
@@ -64,6 +82,10 @@ static void draw(void){
             gl4dpPutPixel(x,y);
         }
     }
+    //dessin de la bille
+    gl4dpSetColor(RGB(240, 240, 240));
+    if(bille_lancee == 0)carre_plein(lanceur_x, 840, 5);
+    else carre_plein(bille_x, bille_y, 5);
     
     gl4dpUpdateScreen(NULL);
 }
@@ -78,6 +100,7 @@ int main(int argc, char ** argv){
     atexit(quit);
     gl4duwDisplayFunc(draw);
     gl4duwKeyDownFunc(touche);
+    gl4duwIdleFunc(simulation);
     gl4duwMainLoop();
     return 0;
 }
