@@ -9,9 +9,11 @@ static float bille_vitesse = 0;
 static float bille_vitesse_x = 0;
 static int score = 0;
 static int points[5] = {10, 50, 100, 50, 10};
+static int billes_restantes = 5;
 
 //configuration des touches
 static void touche(int k){
+    if(billes_restantes == 0)return;
     if(k == GL4DK_LEFT && lanceur_x > 150)lanceur_x -= 10;
     if(k == GL4DK_RIGHT && lanceur_x < 570)lanceur_x += 10;
     if(k == GL4DK_SPACE && bille_lancee == 0){
@@ -20,6 +22,7 @@ static void touche(int k){
         bille_y = 840;
         bille_vitesse = 0;
         bille_vitesse_x = 0;
+        billes_restantes -= 1;
     }
 }
 //process
@@ -47,8 +50,8 @@ static void simulation(void){
                 if(bille_x > cx-13 && bille_x < cx+13 && bille_y > y-13 && bille_y < y+13){
                     if(bille_y > y && bille_vitesse > 0)bille_vitesse = -bille_vitesse * 0.6; //pour que la bille perde de la vitesse
                     if(bille_y < y && bille_vitesse < 0)bille_vitesse = -bille_vitesse * 0.6;
-                    if(bille_x < cx) bille_vitesse_x = -1;
-                    else bille_vitesse_x = 1;
+                    bille_vitesse_x = (bille_x - cx) /4;
+                    if(bille_vitesse_x == 0)bille_vitesse_x = 1;//cas ou la bille est pile poil au dessus du clous
                 }
             }
             ligne++;
@@ -58,7 +61,8 @@ static void simulation(void){
         bille_lancee = 0;
         int case_n = (bille_x -120) /96;
         score += points[case_n];
-        printf("%d\n",score);
+        printf("Score : %d\nBilles restante : %d\n",score,billes_restantes);
+        if(billes_restantes == 0)printf("Score final est de %d pts !\n",score);
     }
 }
 
