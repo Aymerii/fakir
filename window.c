@@ -1,6 +1,9 @@
 #include <GL4D/gl4dp.h>
 #include <GL4D/gl4duw_SDL2.h>
 #include <stdio.h>
+#include <math.h>
+#include <stdlib.h>
+#include <time.h>
 
 static int lanceur_x = 360;
 static int bille_lancee = 0;
@@ -18,7 +21,7 @@ static void touche(int k){
     if(k == GL4DK_RIGHT && lanceur_x < 570)lanceur_x += 10;
     if(k == GL4DK_SPACE && bille_lancee == 0){
         bille_lancee = 1;
-        bille_x = lanceur_x;
+        bille_x = lanceur_x + rand()%5 - 2;
         bille_y = 840;
         bille_vitesse = 0;
         bille_vitesse_x = 0;
@@ -47,7 +50,7 @@ static void simulation(void){
                     cx = x;
                 }
                 //rebond contre les clous
-                if(bille_x > cx-13 && bille_x < cx+13 && bille_y > y-13 && bille_y < y+13){
+                if(pow((bille_x - cx),2) + pow((bille_y -y),2) < pow(13,2)){
                     if(bille_y > y && bille_vitesse > 0)bille_vitesse = -bille_vitesse * 0.6; //pour que la bille perde de la vitesse
                     if(bille_y < y && bille_vitesse < 0)bille_vitesse = -bille_vitesse * 0.6;
                     bille_vitesse_x = (bille_x - cx) /4;
@@ -66,10 +69,10 @@ static void simulation(void){
     }
 }
 
-static void carre_plein(int cx, int cy, int r){
+static void cercle_plein(int cx, int cy, int r){
     for(int y = cy-r; y <= cy+r; y++){
         for(int x = cx-r; x <= cx+r; x++){
-            gl4dpPutPixel(x, y);
+            if((x-cx)*(x-cx) + (y-cy)*(y-cy) <= r*r)gl4dpPutPixel(x, y);
         }
     }
 }
@@ -99,10 +102,10 @@ static void draw(void){
     for(int y = 200; y < 800; y+= 50){
         for(int x = 140; x < 580; x+= 50){
             if(ligne % 2 == 1){
-                carre_plein(x+25,y, 6);
+                cercle_plein(x+25,y, 6);
             }
             else{
-                carre_plein(x,y, 6);
+                cercle_plein(x,y, 6);
             }
         }
         ligne++;
@@ -124,8 +127,8 @@ static void draw(void){
     }
     //dessin de la bille
     gl4dpSetColor(RGB(240, 240, 240));
-    if(bille_lancee == 0)carre_plein(lanceur_x, 840, 7);
-    else carre_plein(bille_x, bille_y, 7);
+    if(bille_lancee == 0)cercle_plein(lanceur_x, 840, 7);
+    else cercle_plein(bille_x, bille_y, 7);
     
     gl4dpUpdateScreen(NULL);
 }
@@ -141,6 +144,7 @@ int main(int argc, char ** argv){
     gl4duwDisplayFunc(draw);
     gl4duwKeyDownFunc(touche);
     gl4duwIdleFunc(simulation);
+    srand(time(NULL));
     gl4duwMainLoop();
     return 0;
 }
