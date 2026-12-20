@@ -5,6 +5,7 @@ static int lanceur_x = 360;
 static int bille_lancee = 0;
 static float bille_x, bille_y;
 static float bille_vitesse = 0;
+static float bille_vitesse_x = 0;
 
 //configuration des touches
 static void touche(int k){
@@ -15,6 +16,7 @@ static void touche(int k){
         bille_x = lanceur_x;
         bille_y = 840;
         bille_vitesse = 0;
+        bille_vitesse_x = 0;
     }
 }
 //simultation gravité + raz de la balle
@@ -23,6 +25,10 @@ static void simulation(void){
         //gravité avec acceleration vitesse
         bille_vitesse += 0.1;
         bille_y -= bille_vitesse;
+        bille_x += bille_vitesse_x;
+        //rebond contre les mur
+        if(bille_x < 125 && bille_vitesse_x < 0)bille_vitesse_x = -bille_vitesse_x;
+        if(bille_x > 595 && bille_vitesse_x > 0)bille_vitesse_x = -bille_vitesse_x;
         //verification si collision avec clous
         int ligne = 0;
         int cx;
@@ -34,8 +40,11 @@ static void simulation(void){
                 else{
                     cx = x;
                 }
+                //rebond contre les clous
                 if(bille_x > cx-9 && bille_x < cx+9 && bille_y > y-9 && bille_y < y+9){
                     if(bille_vitesse > 0)bille_vitesse = -bille_vitesse;
+                    if(bille_x < cx) bille_vitesse_x = -1;
+                    else bille_vitesse_x = 1;
                 }
             }
             ligne++;
