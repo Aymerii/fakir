@@ -20,8 +20,26 @@ static void touche(int k){
 //simultation gravité + raz de la balle
 static void simulation(void){
     if(bille_lancee == 1){
+        //gravité avec acceleration vitesse
         bille_vitesse += 0.1;
         bille_y -= bille_vitesse;
+        //verification si collision avec clous
+        int ligne = 0;
+        int cx;
+        for(int y = 200; y < 800; y+= 50){
+            for(int x = 140; x < 580; x+= 50){
+                if(ligne % 2 == 1){
+                    cx = x + 25;
+                }
+                else{
+                    cx = x;
+                }
+                if(bille_x > cx-9 && bille_x < cx+9 && bille_y > y-9 && bille_y < y+9){
+                    if(bille_vitesse > 0)bille_vitesse = -bille_vitesse;
+                }
+            }
+            ligne++;
+        }
     }
     if(bille_y < 45)bille_lancee = 0;
 }
