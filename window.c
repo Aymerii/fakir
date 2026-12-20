@@ -1,11 +1,14 @@
 #include <GL4D/gl4dp.h>
 #include <GL4D/gl4duw_SDL2.h>
+#include <stdio.h>
 
 static int lanceur_x = 360;
 static int bille_lancee = 0;
 static float bille_x, bille_y;
 static float bille_vitesse = 0;
 static float bille_vitesse_x = 0;
+static int score = 0;
+static int points[5] = {10, 50, 100, 50, 10};
 
 //configuration des touches
 static void touche(int k){
@@ -19,7 +22,7 @@ static void touche(int k){
         bille_vitesse_x = 0;
     }
 }
-//simultation gravité + raz de la balle
+//process
 static void simulation(void){
     if(bille_lancee == 1){
         //gravité avec acceleration vitesse
@@ -27,8 +30,8 @@ static void simulation(void){
         bille_y -= bille_vitesse;
         bille_x += bille_vitesse_x;
         //rebond contre les mur
-        if(bille_x < 125 && bille_vitesse_x < 0)bille_vitesse_x = -bille_vitesse_x;
-        if(bille_x > 595 && bille_vitesse_x > 0)bille_vitesse_x = -bille_vitesse_x;
+        if(bille_x < 127 && bille_vitesse_x < 0)bille_vitesse_x = -bille_vitesse_x;
+        if(bille_x > 593 && bille_vitesse_x > 0)bille_vitesse_x = -bille_vitesse_x;
         //verification si collision avec clous
         int ligne = 0;
         int cx;
@@ -41,7 +44,7 @@ static void simulation(void){
                     cx = x;
                 }
                 //rebond contre les clous
-                if(bille_x > cx-9 && bille_x < cx+9 && bille_y > y-9 && bille_y < y+9){
+                if(bille_x > cx-13 && bille_x < cx+13 && bille_y > y-13 && bille_y < y+13){
                     if(bille_y > y && bille_vitesse > 0)bille_vitesse = -bille_vitesse * 0.6; //pour que la bille perde de la vitesse
                     if(bille_y < y && bille_vitesse < 0)bille_vitesse = -bille_vitesse * 0.6;
                     if(bille_x < cx) bille_vitesse_x = -1;
@@ -51,7 +54,12 @@ static void simulation(void){
             ligne++;
         }
     }
-    if(bille_y < 45)bille_lancee = 0;
+    if(bille_y < 45 && bille_lancee == 1){
+        bille_lancee = 0;
+        int case_n = (bille_x -120) /96;
+        score += points[case_n];
+        printf("%d\n",score);
+    }
 }
 
 static void carre_plein(int cx, int cy, int r){
@@ -87,10 +95,10 @@ static void draw(void){
     for(int y = 200; y < 800; y+= 50){
         for(int x = 140; x < 580; x+= 50){
             if(ligne % 2 == 1){
-                carre_plein(x+25,y, 4);
+                carre_plein(x+25,y, 6);
             }
             else{
-                carre_plein(x,y, 4);
+                carre_plein(x,y, 6);
             }
         }
         ligne++;
@@ -112,8 +120,8 @@ static void draw(void){
     }
     //dessin de la bille
     gl4dpSetColor(RGB(240, 240, 240));
-    if(bille_lancee == 0)carre_plein(lanceur_x, 840, 5);
-    else carre_plein(bille_x, bille_y, 5);
+    if(bille_lancee == 0)carre_plein(lanceur_x, 840, 7);
+    else carre_plein(bille_x, bille_y, 7);
     
     gl4dpUpdateScreen(NULL);
 }
