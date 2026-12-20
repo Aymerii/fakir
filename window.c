@@ -42,7 +42,8 @@ static void simulation(void){
                 }
                 //rebond contre les clous
                 if(bille_x > cx-9 && bille_x < cx+9 && bille_y > y-9 && bille_y < y+9){
-                    if(bille_vitesse > 0)bille_vitesse = -bille_vitesse;
+                    if(bille_y > y && bille_vitesse > 0)bille_vitesse = -bille_vitesse * 0.6; //pour que la bille perde de la vitesse
+                    if(bille_y < y && bille_vitesse < 0)bille_vitesse = -bille_vitesse * 0.6;
                     if(bille_x < cx) bille_vitesse_x = -1;
                     else bille_vitesse_x = 1;
                 }
