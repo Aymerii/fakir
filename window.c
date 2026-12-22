@@ -5,11 +5,13 @@
 #include <stdlib.h>
 #include <time.h>
 
+//var 
 static int lanceur_x = 360;
 static int bille_lancee = 0;
 static float bille_x, bille_y;
 static float bille_vitesse = 0;
 static float bille_vitesse_x = 0;
+//var jeu
 static int score = 0;
 static int points[5] = {10, 50, 100, 50, 10};
 static int billes_restantes = 5;
@@ -28,6 +30,7 @@ static void touche(int k){
         billes_restantes -= 1;
     }
 }
+
 //process
 static void simulation(void){
     if(bille_lancee == 1){
@@ -75,6 +78,25 @@ static void cercle_plein(int cx, int cy, int r){
             if((x-cx)*(x-cx) + (y-cy)*(y-cy) <= r*r)gl4dpPutPixel(x, y);
         }
     }
+}
+
+static void rectangle_plein(int rx, int ry, int largeur, int hauteur){
+    for(int y = ry; y < ry + hauteur; y++){
+        for(int x = rx; x < rx + largeur ; x++){
+            gl4dpPutPixel(x,y);
+        }
+    }
+}
+
+//fonction affichage chiffre score
+static void chiffre(int n, int x, int y){
+    if(n != 1 && n != 4)rectangle_plein(x,y+36 ,20,4); //barre haut 
+    if(n != 0 && n != 1 && n != 7)rectangle_plein(x,y+18, 20,4); // barre milieu
+    if(n != 1 && n != 4 && n != 7)rectangle_plein(x,y, 20,4); //barre bas
+    if(n != 1 && n != 2 && n != 3 && n != 7)rectangle_plein(x, y+20 ,4,20); //barre haut gauche
+    if(n != 5 && n != 6)rectangle_plein(x+16, y+20 ,4,20); // barre haut droite
+    if(n == 0 || n == 2 || n == 6 || n == 8)rectangle_plein(x,y, 4, 20); //barre bas gauche
+    if(n != 2)rectangle_plein(x+16,y, 4,20); //barre bas droite
 }
 
 static void draw(void){
@@ -129,7 +151,18 @@ static void draw(void){
     gl4dpSetColor(RGB(240, 240, 240));
     if(bille_lancee == 0)cercle_plein(lanceur_x, 840, 7);
     else cercle_plein(bille_x, bille_y, 7);
-    
+
+    //dessin des billes restantes
+    for(int i = 0; i < billes_restantes; i++){
+        int x = 15 + i * 20;
+        cercle_plein(x, 900, 7);
+    }
+
+    gl4dpSetColor(RGB(200, 160, 50));
+    chiffre(score/100, 620, 880);
+    chiffre(score/ 10 %10, 650, 880);
+    chiffre(score %10, 680, 880);
+
     gl4dpUpdateScreen(NULL);
 }
 
