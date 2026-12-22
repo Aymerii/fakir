@@ -20,9 +20,16 @@ static int touches[108];
 
 //configuration des touches
 static void touche(int k){
+    //relancer une partie
+    if(k == GL4DK_r && billes_restantes == 0 && bille_lancee == 0){
+        billes_restantes = 5;
+        score = 0;
+        case_gagnee = -1;
+        for(int i = 0; i < 108; i++)touches[i] = 0;
+    }
     if(billes_restantes == 0)return;
-    if(k == GL4DK_LEFT && lanceur_x > 150)lanceur_x -= 10;
-    if(k == GL4DK_RIGHT && lanceur_x < 570)lanceur_x += 10;
+    if(k == GL4DK_LEFT && lanceur_x > 160)lanceur_x -= 10;
+    if(k == GL4DK_RIGHT && lanceur_x < 560)lanceur_x += 10;
     if(k == GL4DK_SPACE && bille_lancee == 0){
         bille_lancee = 1;
         bille_x = lanceur_x + rand()%5 - 2;
@@ -58,7 +65,7 @@ static void simulation(void){
         int numero = 0;
         int cx;
         for(int y = 200; y < 800; y+= 50){
-            for(int x = 140; x < 580; x+= 50){
+            for(int x = 148; x < 580; x+= 50){
                 if(ligne % 2 == 1){
                     cx = x + 25;
                 }
@@ -83,8 +90,7 @@ static void simulation(void){
         int case_n = (bille_x -120) /96;
         score += points[case_n];
         case_gagnee = case_n;
-        printf("Score : %d\nBilles restante : %d\n",score,billes_restantes);
-        if(billes_restantes == 0)printf("Score final est de %d pts !\n",score);
+        if(billes_restantes == 0)printf("Score final est de %d pts !\nAppuie sur R pour rejouer\n",score);
     }
 }
 
@@ -115,6 +121,25 @@ static void chiffre(int n, int x, int y){
     if(n != 2)rectangle_plein(x+16,y, 4,20); //barre bas droite
 }
 
+static void projecteur(int lampe_x, int bas_gauche, int bas_droite, int r, int g, int b){
+    GLuint * pixels = gl4dpGetPixels();
+    for(int y = 40 ; y < 800 ; y++){
+        int gauche = bas_gauche +(y -40) *(lampe_x - bas_gauche)/ 760;
+        int droite = bas_droite +(y -40) *(lampe_x -bas_droite)/ 760;
+        for(int x = gauche ; x < droite; x++){
+            int fond = pixels[y * 720 + x];
+            int rouge = RED(fond) + r;
+            int vert = GREEN(fond)+ g;
+            int bleu = BLUE(fond) + b;
+            if(rouge > 255)rouge = 255;
+            if(vert > 255)vert = 255;
+            if(bleu > 255)bleu = 255;
+            gl4dpSetColor(RGB(rouge, vert, bleu));
+            gl4dpPutPixel(x,y);
+        }
+    }
+}
+
 static void draw(void){
     gl4dpClearScreenWith(RGB(15,15,25));
     //dessin du cadre fakir
@@ -134,11 +159,31 @@ static void draw(void){
             gl4dpPutPixel(x,y);
         }
     }
+    
+    //case gagnée allumée
+    if(case_gagnee != -1){
+        gl4dpSetColor(RGB(40, 120, 60));
+        rectangle_plein(120 + case_gagnee * 96, 40, 96, 100);
+    }
+    
+    //dessin des projecteurs
+    projecteur(60, 150, 450, 50, 0, 0);
+    projecteur(660, 270, 570, 0, 0, 50);
+
+    //dessin des lampes
+    gl4dpSetColor(RGB(100, 100, 110));
+    cercle_plein(60, 800, 18);
+    cercle_plein(660, 800, 18);
+    gl4dpSetColor(RGB(255, 170, 120));
+    cercle_plein(60, 800, 10);
+    gl4dpSetColor(RGB(120, 170, 255));
+    cercle_plein(660, 800, 10);
+    
     //dessin des clous
     int ligne = 0;
     int numero = 0;
     for(int y = 200; y < 800; y+= 50){
-        for(int x = 140; x < 580; x+= 50){
+        for(int x = 148; x < 580; x+= 50){
             if(touches[numero] == 1)gl4dpSetColor(RGB(255, 220, 80));
             else gl4dpSetColor(RGB(200, 200, 200));
             numero++;
@@ -151,17 +196,13 @@ static void draw(void){
         }
         ligne++;
     }
-    //case gagnée allumée
-    if(case_gagnee != -1){
-        gl4dpSetColor(RGB(40, 120, 60));
-        rectangle_plein(120 + case_gagnee * 96, 40, 96, 100);
-    }
+    
     //dessin des zones score
     gl4dpSetColor(RGB(200, 160, 50));
     for(int i = 1; i <= 4; i++){
         int x = 120 + i * 96;
         for(int y = 40; y < 140; y++){
-            gl4dpPutPixel(x,y);
+            gl4dpPutPixel(x,y); 
         }
     }
     //dessin des points de chaque case score
@@ -177,17 +218,22 @@ static void draw(void){
             chiffre(points[i] %10, x+53, 60);
         }
     }
+
     //dessin du lanceur
-    gl4dpSetColor(RGB(200, 160, 50));
     for(int y = 850; y < 865; y++){
-        for(int x = lanceur_x-30; x < lanceur_x+30 ; x++){
+        for(int x = lanceur_x-40; x < lanceur_x+40 ; x++){
+            int pos = x - (lanceur_x -40);
+            int r = 220 - pos * 180 / 80;
+            int b = 40 + pos * 180 / 80;
+            gl4dpSetColor(RGB(r, 40, b));
             gl4dpPutPixel(x,y);
         }
     }
+    
     //dessin de la bille
     gl4dpSetColor(RGB(255, 220, 80));
-    if(bille_lancee == 0)cercle_plein(lanceur_x, 840, 7);
-    else cercle_plein(bille_x, bille_y, 7);
+    if(bille_lancee == 0 && billes_restantes > 0)cercle_plein(lanceur_x, 840, 7);
+    if(bille_lancee == 1)cercle_plein(bille_x, bille_y, 7);
 
     //dessin des billes restantes
     for(int i = 0; i < billes_restantes; i++){
