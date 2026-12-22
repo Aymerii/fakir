@@ -15,6 +15,8 @@ static float bille_vitesse_x = 0;
 static int score = 0;
 static int points[5] = {10, 50, 100, 50, 10};
 static int billes_restantes = 5;
+static int case_gagnee = -1;
+static int touches[108];
 
 //configuration des touches
 static void touche(int k){
@@ -28,6 +30,8 @@ static void touche(int k){
         bille_vitesse = 0;
         bille_vitesse_x = 0;
         billes_restantes -= 1;
+        case_gagnee = -1;
+        for(int i = 0; i < 108; i++)touches[i] = 0;
     }
 }
 
@@ -41,8 +45,17 @@ static void simulation(void){
         //rebond contre les mur
         if(bille_x < 127 && bille_vitesse_x < 0)bille_vitesse_x = -bille_vitesse_x;
         if(bille_x > 593 && bille_vitesse_x > 0)bille_vitesse_x = -bille_vitesse_x;
+        //rebond contre les separations des cases scores
+        if(bille_y < 140){
+            for(int i = 1; i <= 4; i++){
+                int x = 120 + i * 96;
+                if(bille_x > x-7 && bille_x < x && bille_vitesse_x > 0)bille_vitesse_x = -bille_vitesse_x;
+                if(bille_x < x+7 && bille_x >= x && bille_vitesse_x < 0)bille_vitesse_x = -bille_vitesse_x;
+            }
+        }
         //verification si collision avec clous
         int ligne = 0;
+        int numero = 0;
         int cx;
         for(int y = 200; y < 800; y+= 50){
             for(int x = 140; x < 580; x+= 50){
@@ -54,11 +67,13 @@ static void simulation(void){
                 }
                 //rebond contre les clous
                 if(pow((bille_x - cx),2) + pow((bille_y -y),2) < pow(13,2)){
+                    touches[numero] = 1;
                     if(bille_y > y && bille_vitesse > 0)bille_vitesse = -bille_vitesse * 0.6; //pour que la bille perde de la vitesse
                     if(bille_y < y && bille_vitesse < 0)bille_vitesse = -bille_vitesse * 0.6;
                     bille_vitesse_x = (bille_x - cx) /4;
                     if(bille_vitesse_x == 0)bille_vitesse_x = 1;//cas ou la bille est pile poil au dessus du clous
                 }
+                numero++;
             }
             ligne++;
         }
@@ -67,6 +82,7 @@ static void simulation(void){
         bille_lancee = 0;
         int case_n = (bille_x -120) /96;
         score += points[case_n];
+        case_gagnee = case_n;
         printf("Score : %d\nBilles restante : %d\n",score,billes_restantes);
         if(billes_restantes == 0)printf("Score final est de %d pts !\n",score);
     }
@@ -119,10 +135,13 @@ static void draw(void){
         }
     }
     //dessin des clous
-    gl4dpSetColor(RGB(200, 200, 200));
     int ligne = 0;
+    int numero = 0;
     for(int y = 200; y < 800; y+= 50){
         for(int x = 140; x < 580; x+= 50){
+            if(touches[numero] == 1)gl4dpSetColor(RGB(255, 220, 80));
+            else gl4dpSetColor(RGB(200, 200, 200));
+            numero++;
             if(ligne % 2 == 1){
                 cercle_plein(x+25,y, 6);
             }
@@ -132,12 +151,30 @@ static void draw(void){
         }
         ligne++;
     }
+    //case gagnée allumée
+    if(case_gagnee != -1){
+        gl4dpSetColor(RGB(40, 120, 60));
+        rectangle_plein(120 + case_gagnee * 96, 40, 96, 100);
+    }
     //dessin des zones score
-    gl4dpSetColor(RGB(50, 28, 12));
+    gl4dpSetColor(RGB(200, 160, 50));
     for(int i = 1; i <= 4; i++){
         int x = 120 + i * 96;
         for(int y = 40; y < 140; y++){
             gl4dpPutPixel(x,y);
+        }
+    }
+    //dessin des points de chaque case score
+    for(int i = 0; i < 5; i++){
+        int x = 120 + i * 96;
+        if(points[i] == 100){
+            chiffre(points[i] /100, x+3, 60);
+            chiffre(points[i] /10 %10, x+33, 60);
+            chiffre(points[i] %10, x+63, 60);
+        }
+        else{
+            chiffre(points[i] /10, x+23, 60);
+            chiffre(points[i] %10, x+53, 60);
         }
     }
     //dessin du lanceur
@@ -148,7 +185,7 @@ static void draw(void){
         }
     }
     //dessin de la bille
-    gl4dpSetColor(RGB(240, 240, 240));
+    gl4dpSetColor(RGB(255, 220, 80));
     if(bille_lancee == 0)cercle_plein(lanceur_x, 840, 7);
     else cercle_plein(bille_x, bille_y, 7);
 
@@ -157,7 +194,7 @@ static void draw(void){
         int x = 15 + i * 20;
         cercle_plein(x, 900, 7);
     }
-
+    //dessin du score
     gl4dpSetColor(RGB(200, 160, 50));
     chiffre(score/100, 620, 880);
     chiffre(score/ 10 %10, 650, 880);
